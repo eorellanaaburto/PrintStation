@@ -21,6 +21,7 @@ public sealed class ImageDocumentService
     public ImageAnalysis Analyze(string path, bool withThumbnail = true, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
+        if (OfficeConverter.IsOffice(path)) return AnalyzePdf(OfficeConverter.ToPdf(path), withThumbnail);
         if (IsPdf(path)) return AnalyzePdf(path, withThumbnail);
         if (IsWebp(path)) return AnalyzeWebp(path, withThumbnail);
 
@@ -57,6 +58,7 @@ public sealed class ImageDocumentService
     /// <summary>Imagen para la vista previa de una página (1 = primera), con ancho máximo en píxeles.</summary>
     public static BitmapSource LoadPreview(string path, int pageIndex, int width)
     {
+        if (OfficeConverter.IsOffice(path)) path = OfficeConverter.ToPdf(path);
         if (IsPdf(path))
         {
             var png = PdfService.RunSync(async () =>

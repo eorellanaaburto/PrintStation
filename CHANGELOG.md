@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.0 (2026-12-15)
+- Office: DOC, DOCX, XLS, XLSX, PPT y PPTX se convierten a PDF con Word, Excel o PowerPoint instalados (automatización COM). El original no se modifica.
 - Progreso por hojas en la barra de estado ("2 de 10 hojas"), contando hojas enviadas al spooler, por copias y dúplex.
 - Aviso al terminar el lote: sonido y mensaje con archivos, errores, cancelados y hojas enviadas.
 - Renombrado a PrintStation: ejecutable `PrintStation.exe` y carpeta de datos `%LocalAppData%\PrintStation` (antes BatchPrintStudio). Los nombres de proyecto y espacio de nombres no cambiaron.

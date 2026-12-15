@@ -89,6 +89,8 @@ public static class PageSourceFactory
 {
     public static IPageSource Open(string path)
     {
+        // Word, Excel y PowerPoint se imprimen desde su PDF convertido (caché); el original no se toca.
+        if (OfficeConverter.IsOffice(path)) path = OfficeConverter.ToPdf(path);
         if (string.Equals(Path.GetExtension(path), ".pdf", StringComparison.OrdinalIgnoreCase))
         {
             var doc = PdfService.RunSync(() => PdfService.OpenAsync(path));

@@ -62,7 +62,7 @@ public partial class MainWindow : Window
         {
             Title = "Agregar archivos",
             Multiselect = true,
-            Filter = "Archivos compatibles|*.jpg;*.jpeg;*.jfif;*.png;*.bmp;*.tif;*.tiff;*.gif;*.ico;*.webp;*.pdf|Todos los archivos|*.*",
+            Filter = "Archivos compatibles|*.jpg;*.jpeg;*.jfif;*.png;*.bmp;*.tif;*.tiff;*.gif;*.ico;*.webp;*.pdf;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx|Todos los archivos|*.*",
         };
         if (dialog.ShowDialog(this) == true)
         {
