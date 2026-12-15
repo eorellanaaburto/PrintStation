@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+- Orientación por archivo directamente en la cola (columna "Orientación"), con opción "Del lote".
+- Estado real: "Impreso (salió de la cola)" cuando el trabajo desaparece de la cola de Windows; "Enviado (no visible en cola)" si nunca apareció. Ya no queda "En cola" indefinidamente.
+- Botón "Vista previa del lote": muestra todas las hojas de los archivos marcados, en orden, con el tamaño real del papel.
+- Columna del nombre con ancho mínimo (antes quedaba cortado).
+- Avisos de formatos de Office en el panel lateral con color neutro.
+- Versión 1.0.1 en la barra de título e instalador.
+
 ## 1.0.0 (2026-12-15)
 - Office: DOC, DOCX, XLS, XLSX, PPT y PPTX se convierten a PDF con Word, Excel o PowerPoint instalados (automatización COM). El original no se modifica.
 - Progreso por hojas en la barra de estado ("2 de 10 hojas"), contando hojas enviadas al spooler, por copias y dúplex.

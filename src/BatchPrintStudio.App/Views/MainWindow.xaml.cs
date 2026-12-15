@@ -129,6 +129,104 @@ public partial class MainWindow : Window
         menu.IsOpen = true;
     }
 
+    private void RowOrientation_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // Solo cambios del usuario: la carga inicial de la fila no tiene elementos anteriores.
+        if (e.RemovedItems.Count == 0) return;
+        _vm.RefreshStats();
+        _vm.RefreshPreview();
+    }
+
+    private async void BatchPreview_Click(object sender, RoutedEventArgs e)
+    {
+        var items = _vm.CheckedItemsInPrintOrder();
+        if (items.Count == 0)
+        {
+            MessageBox.Show("No hay archivos marcados en la cola.", "PrintStation", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        const int maxSheets = 150;
+        var options = _vm.BuildOptions();
+        int totalSheets = items.Sum(i => PrintEngine.SheetsForItem(i, options));
+        var pages = items
+            .SelectMany(i => Enumerable.Range(0, Math.Max(1, i.Pages)).Select(p => (Item: i, Page: p)))
+            .Take(maxSheets)
+            .ToList();
+        var render = _vm.CreateSheetRenderer();
+
+        var header = new TextBlock
+        {
+            Text = "Generando vista previa del lote…",
+            Foreground = (Brush)FindResource("TextSecondary"),
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 12),
+        };
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        panel.Children.Add(header);
+        var window = new Window
+        {
+            Title = $"Vista previa del lote · {totalSheets} hojas",
+            Width = 820,
+            Height = 880,
+            Owner = this,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (Brush)FindResource("BgWindow"),
+            Content = new ScrollViewer
+            {
+                Content = panel,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Background = (Brush)FindResource("BgPreview"),
+            },
+        };
+        window.Show();
+
+        var rendered = new List<(PrintItem Item, int Page, System.Windows.Media.Imaging.BitmapSource? Image, string? Error)>();
+        await Task.Run(() =>
+        {
+            foreach (var (item, page) in pages)
+            {
+                try
+                {
+                    var img = render(item, page, 640);
+                    if (img.CanFreeze) img.Freeze();
+                    rendered.Add((item, page, img, null));
+                }
+                catch (Exception ex)
+                {
+                    rendered.Add((item, page, null, ex.Message));
+                }
+            }
+        });
+
+        int n = 0;
+        foreach (var r in rendered)
+        {
+            n++;
+            string copies = r.Item.Copies > 1 ? $" · {r.Item.Copies} copias" : "";
+            panel.Children.Add(new TextBlock
+            {
+                Text = $"Hoja {n} de {totalSheets} · {r.Item.Name} · página {r.Page + 1} de {Math.Max(1, r.Item.Pages)}{copies}",
+                Foreground = (Brush)FindResource("TextSecondary"),
+                FontSize = 12,
+                Margin = new Thickness(0, 10, 0, 4),
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            });
+            if (r.Image is null)
+            {
+                panel.Children.Add(new TextBlock { Text = "No se pudo generar esta hoja: " + r.Error, TextWrapping = TextWrapping.Wrap, Foreground = (Brush)FindResource("TextSecondary") });
+            }
+            else
+            {
+                panel.Children.Add(new System.Windows.Controls.Image { Source = r.Image, Width = 640, Stretch = Stretch.Uniform, HorizontalAlignment = HorizontalAlignment.Left });
+            }
+        }
+
+        header.Text = totalSheets > maxSheets
+            ? $"Total del lote: {totalSheets} hojas. Se muestran las primeras {maxSheets}."
+            : $"Total del lote: {totalSheets} hojas en {items.Count} archivo(s), en el orden de impresión actual.";
+    }
+
     private void Preview_Click(object sender, RoutedEventArgs e)
     {
         if (_vm.CurrentItem is null)

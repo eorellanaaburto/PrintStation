@@ -5,6 +5,8 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using System.Media;
 using BatchPrintStudio.Core.Models;
 using BatchPrintStudio.Core.Services;
@@ -695,7 +697,11 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public NativePrinterSettingsService Native => _native;
 
     // ----- Impresión -----
-    private PrintOptions BuildOptions()
+    /// <summary>Archivos marcados en el orden en que se imprimirían.</summary>
+    public List<PrintItem> CheckedItemsInPrintOrder() =>
+        ApplyOrder(Items.Where(i => i.IsSelected).ToList(), BuildOptions().OrderMode).ToList();
+
+    public PrintOptions BuildOptions()
     {
         return new PrintOptions
         {
@@ -741,7 +747,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
         }
 
         // La selección (casilla) se decide antes, en los comandos; aquí solo cuenta el estado del archivo.
-        var already = requested.Where(i => i.Status == PrintItemStatus.SentToSpooler).ToList();
+        var already = requested.Where(i => i.Status is PrintItemStatus.SentToSpooler or PrintItemStatus.Printed or PrintItemStatus.SentUnconfirmed).ToList();
         var ready = requested.Where(i => i.Status is PrintItemStatus.Ready or PrintItemStatus.Cancelled or PrintItemStatus.Error).ToList();
         if (ready.Count == 0)
         {
@@ -775,6 +781,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
         _printCts = new CancellationTokenSource();
         IsPrinting = true;
+        StartSpoolWatch();
         int totalSheets = ordered.Sum(i => PrintEngine.SheetsForItem(i, options));
         ProgressValue = 0;
         ProgressText = $"0 de {totalSheets} hojas";
@@ -850,6 +857,110 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public void CancelPrint() => _printCts?.Cancel();
 
     // ----- Vista previa -----
+    // ---- Seguimiento de la cola de Windows ----
+    private DispatcherTimer? _spoolTimer;
+    private bool _spoolBusy;
+
+    public IReadOnlyList<OrientationChoice> RowOrientationChoices => PrintItem.OrientationChoices;
+
+    private void StartSpoolWatch()
+    {
+        if (_spoolTimer is not null) return;
+        _spoolTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
+        _spoolTimer.Tick += async (_, _) => await CheckSpoolAsync();
+        _spoolTimer.Start();
+    }
+
+    /// <summary>
+    /// Marca como impreso el archivo cuando su trabajo desaparece de la cola de Windows
+    /// (solo si antes se vio en la cola). Si nunca apareció, queda "no visible en cola".
+    /// </summary>
+    private async Task CheckSpoolAsync()
+    {
+        if (_spoolBusy) return;
+        var watched = Items.Where(i => i.Status == PrintItemStatus.SentToSpooler && i.SpoolName is not null && i.SpoolPrinter is not null).ToList();
+        if (watched.Count == 0)
+        {
+            _spoolTimer?.Stop();
+            _spoolTimer = null;
+            return;
+        }
+
+        _spoolBusy = true;
+        try
+        {
+            foreach (var group in watched.GroupBy(i => i.SpoolPrinter!))
+            {
+                HashSet<string> names;
+                try
+                {
+                    names = await Task.Run(() => SpoolMonitor.JobNames(group.Key));
+                }
+                catch (Exception ex)
+                {
+                    Log_Add($"No se pudo consultar la cola de '{group.Key}': {ex.Message}");
+                    continue;
+                }
+
+                foreach (var item in group)
+                {
+                    if (names.Contains(item.SpoolName!))
+                    {
+                        item.SeenInSpooler = true;
+                    }
+                    else if (item.SeenInSpooler)
+                    {
+                        item.Status = PrintItemStatus.Printed;
+                        Log_Add($"Impreso (salió de la cola de Windows): {item.Name}");
+                    }
+                    else if (item.SentUtc is DateTime sent && DateTime.UtcNow - sent > TimeSpan.FromSeconds(20))
+                    {
+                        item.Status = PrintItemStatus.SentUnconfirmed;
+                        Log_Add($"Enviado, pero no se vio en la cola de Windows: {item.Name}");
+                    }
+                }
+            }
+        }
+        finally
+        {
+            _spoolBusy = false;
+        }
+    }
+
+    /// <summary>Crea una función que genera la hoja de un archivo con la configuración actual del lote.</summary>
+    public Func<PrintItem, int, int, BitmapSource> CreateSheetRenderer()
+    {
+        var scalingDefault = SelectedScaling?.Value ?? ScalingMode.FitToPrintableArea;
+        var orientationDefault = SelectedOrientation?.Value ?? OrientationMode.Auto;
+        var paperDefault = SelectedPaper?.Value;
+        var papers = PaperOptions.Select(o => o.Value).ToList();
+        var margins = new MarginsMm(MarginTop, MarginBottom, MarginLeft, MarginRight);
+
+        return (item, page, width) =>
+        {
+            var scaling = item.Scaling ?? scalingDefault;
+            var orientation = item.Orientation ?? orientationDefault;
+            var paper = (item.PaperRawKind is int pk ? papers.FirstOrDefault(p => p.RawKind == pk) : null) ?? paperDefault;
+            var source = ImageDocumentService.LoadPreview(item.FullPath, page, width);
+            if (paper is null) return source;
+
+            bool landscape = orientation switch
+            {
+                OrientationMode.Landscape => true,
+                OrientationMode.Portrait => false,
+                _ => source.PixelWidth > source.PixelHeight,
+            };
+            return SheetPreview.Render(
+                source,
+                paper.Width / 100.0 * 25.4,
+                paper.Height / 100.0 * 25.4,
+                landscape,
+                margins,
+                scaling,
+                width);
+        };
+    }
+
     private async Task LoadPreviewAsync()
     {
         int version = Interlocked.Increment(ref _previewVersion);

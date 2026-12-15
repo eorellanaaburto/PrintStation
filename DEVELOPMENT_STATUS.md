@@ -85,3 +85,7 @@ Leyenda: **Implementada y probada** · **Implementada, pruebas pendientes** · *
 ## Bloqueos conocidos
 - Pruebas con impresoras físicas, plotter, térmica y fotográfica: pendientes (sin hardware verificado).
 - Microsoft Office 365 (Word, Excel, PowerPoint): instalado y verificado en este equipo. LibreOffice: no instalado.
+
+## Versión 1.0.1 (no verificado con impresión real)
+- Estado "Impreso (salió de la cola)" según la cola de Windows: pendiente de probar con una impresión real. Solo indica que el trabajo desapareció de la cola, no confirma salida física.
+- Vista previa del lote y columna de orientación por archivo: probadas en pantalla con archivos de Office de prueba.

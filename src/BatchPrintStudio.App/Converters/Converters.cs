@@ -29,7 +29,8 @@ public sealed class StatusBrushConverter : IValueConverter
         var status = value is PrintItemStatus s ? s : PrintItemStatus.Pending;
         string hex = status switch
         {
-            PrintItemStatus.Ready or PrintItemStatus.SentToSpooler => "#22C55E",
+            PrintItemStatus.Ready or PrintItemStatus.SentToSpooler or PrintItemStatus.Printed => "#22C55E",
+            PrintItemStatus.SentUnconfirmed => "#F59E0B",
             PrintItemStatus.Error or PrintItemStatus.FileNotFound or PrintItemStatus.UnsupportedFormat or PrintItemStatus.Protected => "#EF4444",
             PrintItemStatus.Cancelled or PrintItemStatus.Paused => "#F59E0B",
             PrintItemStatus.Sending or PrintItemStatus.Analyzing or PrintItemStatus.Converting or PrintItemStatus.GeneratingPreview => "#0879E8",

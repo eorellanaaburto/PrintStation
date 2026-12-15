@@ -115,6 +115,9 @@ public sealed class PrintEngine
                 int pages = PrintSingle(item, options, ct, OnSheet);
                 item.Pages = pages;
                 item.Status = PrintItemStatus.SentToSpooler;
+                item.SpoolPrinter = options.PrinterName;
+                item.SentUtc = DateTime.UtcNow;
+                item.SeenInSpooler = false;
                 sent++;
                 pagesSent += pages;
                 sheetsDone = sheetsBefore + SheetsForItem(item, options);
@@ -211,7 +214,7 @@ public sealed class PrintEngine
 
         using var doc = new PrintDocument
         {
-            DocumentName = $"BatchPrint - {item.Name}",
+            DocumentName = item.SpoolName = $"BatchPrint - {item.Name}",
             PrinterSettings = settings,
         };
 

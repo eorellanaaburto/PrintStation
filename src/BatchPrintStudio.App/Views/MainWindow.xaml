@@ -54,7 +54,7 @@
                     <Image Source="pack://application:,,,/Assets/PrintStation.png" Width="26" Height="26"
                            Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="PrintStation" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="VersionText" Text="v1.0.0" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                    <TextBlock x:Name="VersionText" Text="v1.0.1" FontSize="11" Foreground="{DynamicResource TextSecondary}"
                                VerticalAlignment="Center" Margin="8,2,0,0"/>
                     <Border Width="1" Height="20" Background="{DynamicResource BorderBrush}" Margin="14,0"/>
                     <TextBlock Text="Impresión en lote de imágenes y documentos" FontSize="13"
@@ -77,6 +77,14 @@
         <!-- ===== Barra de herramientas ===== -->
         <Border Grid.Row="1" Background="{DynamicResource BgToolbar}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
             <DockPanel Margin="8,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="Options_Click" ToolTip="Opciones de importación e impresión"
+                        HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" Style="{StaticResource ToolIcon}"/>
+                        <TextBlock Text="Opciones" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Background="Transparent">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddFilesCommand}" ToolTip="Agregar archivos (Ctrl+O)" Margin="0,0,6,0" Padding="14,4">
                         <StackPanel Orientation="Horizontal">
@@ -131,6 +139,12 @@
                             <TextBlock Text="&#xE70D;" Style="{StaticResource ToolIcon}" FontSize="9" Margin="6,0,0,0"/>
                         </StackPanel>
                     </Button>
+                    <Button Style="{StaticResource ToolButton}" Click="BatchPreview_Click" ToolTip="Ver cómo quedará impreso todo el lote (archivos marcados, en orden de impresión)">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8A1;" Style="{StaticResource ToolIcon}"/>
+                            <TextBlock Text="Vista previa del lote" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource ToolButton}" Click="Preview_Click" ToolTip="Abrir la vista previa del archivo actual en ventana completa">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE890;" Style="{StaticResource ToolIcon}"/>
@@ -144,13 +158,7 @@
                         </StackPanel>
                     </Button>
                 </StackPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Click="Options_Click" ToolTip="Opciones de importación e impresión"
-                        HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE713;" Style="{StaticResource ToolIcon}"/>
-                        <TextBlock Text="Opciones" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Button>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
@@ -223,8 +231,8 @@
                                 <Border Background="#2B579A" CornerRadius="3" Padding="8,2" Margin="0,0,6,6"><TextBlock Text="DOCX" FontSize="12" FontWeight="SemiBold" Foreground="White"/></Border><Border Background="#217346" CornerRadius="3" Padding="8,2" Margin="0,0,6,6"><TextBlock Text="XLSX" FontSize="12" FontWeight="SemiBold" Foreground="White"/></Border><Border Background="#D24726" CornerRadius="3" Padding="8,2" Margin="0,0,6,6"><TextBlock Text="PPTX" FontSize="12" FontWeight="SemiBold" Foreground="White"/></Border>
                             </WrapPanel>
                             <TextBlock Text="Imágenes: JPG, JPEG, JFIF, PNG, BMP, TIFF, TIF, GIF, ICO, WEBP" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
-                            <TextBlock Text="Word, Excel y PowerPoint: requieren Microsoft Office instalado en este equipo. El original no se modifica." TextWrapping="Wrap" FontSize="11" Foreground="#F59E0B" Margin="0,0,0,6"/>
-                                <TextBlock Text="PDF: vista previa e impresión por página." FontSize="11" Foreground="#EF4444" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                            <TextBlock Text="Word, Excel y PowerPoint: requieren Microsoft Office instalado en este equipo. El original no se modifica." TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+                                <TextBlock Text="PDF: vista previa e impresión por página." FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,6"/>
                             <TextBlock Text="Impresión con cualquier impresora instalada en Windows" Style="{StaticResource Hint}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Border>
@@ -301,8 +309,8 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="#" Binding="{Binding Order}" IsReadOnly="True" Width="40"/>
-                            <DataGridTemplateColumn Header="Vista previa" Width="78" IsReadOnly="True">
+                            <DataGridTextColumn Header="#" Binding="{Binding Order}" IsReadOnly="True" Width="30"/>
+                            <DataGridTemplateColumn Header="Vista previa" Width="64" IsReadOnly="True">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border Background="{DynamicResource BgInput}" CornerRadius="3" Margin="2,4" Height="36" Width="64">
@@ -311,8 +319,17 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Nombre del archivo" Binding="{Binding Name}" IsReadOnly="True" Width="*"/>
-                            <DataGridTemplateColumn Header="Tipo" Width="70" IsReadOnly="True">
+                            <DataGridTextColumn Header="Nombre del archivo" Binding="{Binding Name}" IsReadOnly="True" Width="*" MinWidth="160"/>
+                            <DataGridTemplateColumn Header="Orientación" Width="112">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding DataContext.RowOrientationChoices, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                  DisplayMemberPath="Display" SelectedItem="{Binding OrientationChoice, Mode=TwoWay}"
+                                                  SelectionChanged="RowOrientation_SelectionChanged" Margin="2,1" FontSize="12"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Tipo" Width="66" IsReadOnly="True">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <Border CornerRadius="3" Padding="6,2" HorizontalAlignment="Left"
@@ -322,15 +339,15 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Páginas" Binding="{Binding Pages}" IsReadOnly="True" Width="70">
+                            <DataGridTextColumn Header="Páginas" Binding="{Binding Pages}" IsReadOnly="True" Width="60">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock"><Setter Property="HorizontalAlignment" Value="Center"/></Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Tamaño" Binding="{Binding SizeText}" IsReadOnly="True" Width="84"/>
-                            <DataGridTextColumn Header="Copias" Binding="{Binding Copies, UpdateSourceTrigger=LostFocus}" Width="64"/>
-                            <DataGridTextColumn Header="Configuración" Binding="{Binding ConfigText}" IsReadOnly="True" Width="120"/>
-                            <DataGridTextColumn Header="Estado" Binding="{Binding StatusText}" IsReadOnly="True" Width="170">
+                            <DataGridTextColumn Header="Tamaño" Binding="{Binding SizeText}" IsReadOnly="True" Width="74"/>
+                            <DataGridTextColumn Header="Copias" Binding="{Binding Copies, UpdateSourceTrigger=LostFocus}" Width="56"/>
+                            <DataGridTextColumn Header="Configuración" Binding="{Binding ConfigText}" IsReadOnly="True" Width="104"/>
+                            <DataGridTextColumn Header="Estado" Binding="{Binding StatusText}" IsReadOnly="True" Width="150">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Foreground" Value="{Binding Status, Converter={StaticResource StatusBrush}}"/>

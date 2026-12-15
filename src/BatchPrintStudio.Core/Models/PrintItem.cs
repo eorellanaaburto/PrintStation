@@ -67,6 +67,12 @@ public sealed class PrintItem : INotifyPropertyChanged
 
     public string StatusText => Status.ToText();
 
+    // Seguimiento en la cola de Windows (solo informativo; no confirma salida física).
+    public string? SpoolName { get; set; }
+    public string? SpoolPrinter { get; set; }
+    public DateTime? SentUtc { get; set; }
+    public bool SeenInSpooler { get; set; }
+
     public string? ErrorMessage
     {
         get => _errorMessage;
@@ -108,7 +114,28 @@ public sealed class PrintItem : INotifyPropertyChanged
     public OrientationMode? Orientation
     {
         get => _orientation;
-        set { if (Set(ref _orientation, value)) OnPropertyChanged(nameof(ConfigText)); }
+        set
+        {
+            if (!Set(ref _orientation, value)) return;
+            OnPropertyChanged(nameof(ConfigText));
+            OnPropertyChanged(nameof(OrientationChoice));
+        }
+    }
+
+    /// <summary>Opciones de orientación para la columna de la cola (null = la del lote).</summary>
+    public static IReadOnlyList<OrientationChoice> OrientationChoices { get; } = new[]
+    {
+        new OrientationChoice("Del lote", null),
+        new OrientationChoice("Automática", OrientationMode.Auto),
+        new OrientationChoice("Vertical", OrientationMode.Portrait),
+        new OrientationChoice("Horizontal", OrientationMode.Landscape),
+    };
+
+    /// <summary>Selección de orientación de esta fila, enlazada a la columna de la cola.</summary>
+    public OrientationChoice OrientationChoice
+    {
+        get => OrientationChoices.First(c => c.Value == _orientation);
+        set => Orientation = value.Value;
     }
 
     /// <summary>Código RawKind del papel elegido para este archivo, o null para el del lote.</summary>
@@ -143,4 +170,10 @@ public sealed class PrintItem : INotifyPropertyChanged
 
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+}
+
+/// <summary>Opción de orientación con texto visible; Value null significa "usar la del lote".</summary>
+public sealed record OrientationChoice(string Display, OrientationMode? Value)
+{
+    public override string ToString() => Display;
 }
