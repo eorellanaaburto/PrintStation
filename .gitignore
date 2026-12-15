@@ -1,0 +1,16 @@
+# Compilación
+bin/
+obj/
+publish-single/
+publish/
+*.user
+*.suo
+.vs/
+# Instaladores y ejecutables generados (se distribuyen aparte)
+*.exe
+*.msi
+*-setup.exe
+# Datos locales del usuario
+*.log
+theme.txt
+.claude/

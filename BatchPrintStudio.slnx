@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/BatchPrintStudio.App/BatchPrintStudio.App.csproj" />
+    <Project Path="src/BatchPrintStudio.Core/BatchPrintStudio.Core.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,29 @@
+# Changelog
+
+## 1.0.0 (2026-12-15)
+- Progreso por hojas en la barra de estado ("2 de 10 hojas"), contando hojas enviadas al spooler, por copias y dúplex.
+- Aviso al terminar el lote: sonido y mensaje con archivos, errores, cancelados y hojas enviadas.
+- Renombrado a PrintStation: ejecutable `PrintStation.exe` y carpeta de datos `%LocalAppData%\PrintStation` (antes BatchPrintStudio). Los nombres de proyecto y espacio de nombres no cambiaron.
+- Tema claro/oscuro desde Opciones; colores de tema dinámicos.
+- Icono de la app (Assets/PrintStation.png y .ico) en ventana y ejecutable.
+- Versión 1.0.0 visible en la barra de título y en Opciones.
+- WebP: decodificación con SkiaSharp (MIT). Análisis, vista previa e impresión del primer fotograma.
+- Filtro del diálogo de archivos incluye PDF y WebP.
+
+## 1.0.0-preview.2 (2026-12-15)
+- PDF: análisis, miniaturas, vista previa y páginas para impresión a 300 ppp con `Windows.Data.Pdf`.
+- Fuentes de página unificadas (`IPageSource`): imágenes y PDF siguen el mismo motor de impresión.
+- PDF protegido con contraseña se marca "Documento protegido".
+- Desplegables con fondo oscuro y texto legible.
+- Modo `--selftest` para verificar análisis y render sin interfaz.
+
+## 1.0.0-preview (2026-12-15)
+- Solución .NET 10 con proyectos Core y App; compilación Release correcta.
+- Ventana principal con el layout de la referencia (título, herramientas, sidebar, cola, vista previa, panel derecho, estado).
+- Importación de archivos, carpetas y portapapeles; arrastrar y soltar; orden natural; evitar duplicados.
+- Cola con selección, miniaturas, copias por archivo, reordenar, duplicar, quitar, menú contextual.
+- Detección de impresoras y capacidades desde el sistema de impresión de Windows.
+- Propiedades nativas del controlador (DocumentProperties) con DEVMODE aplicado a los trabajos.
+- Motor de impresión: un trabajo por archivo, cancelación entre archivos, confirmación de lote.
+- Corrección: error de enlace TwoWay en la barra de progreso.
+- Pendiente: PDF, Office, SQLite, monitor de trabajos, instalador, pruebas automatizadas.
