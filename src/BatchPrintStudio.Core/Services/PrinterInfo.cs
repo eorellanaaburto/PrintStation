@@ -22,6 +22,12 @@ public sealed class PrinterInfo
     public bool IsOffline { get; init; }
     public bool IsPaused { get; init; }
 
+    /// <summary>Para impresoras TCP/IP: true si el puerto de impresión responde. Null si no se comprobó.</summary>
+    public bool? NetworkReachable { get; init; }
+
+    /// <summary>Windows marca la cola sin conexión, pero la impresora responde en red: suele ser un estado viejo de la cola.</summary>
+    public bool OfflineButReachable => IsOffline && NetworkReachable == true;
+
     public IReadOnlyList<PaperSize> PaperSizes { get; init; } = Array.Empty<PaperSize>();
     public IReadOnlyList<PaperSource> PaperSources { get; init; } = Array.Empty<PaperSource>();
     public IReadOnlyList<PrinterResolution> Resolutions { get; init; } = Array.Empty<PrinterResolution>();
@@ -30,6 +36,7 @@ public sealed class PrinterInfo
     {
         get
         {
+            if (OfflineButReachable) return "Windows la marca sin conexión, pero responde en red";
             if (IsOffline) return "Sin conexión";
             if (IsPaused) return "Pausada";
             if (StatusFlags.Count > 0) return string.Join(", ", StatusFlags);

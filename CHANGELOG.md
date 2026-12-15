@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+- Impresora marcada "sin conexión" por Windows: la app comprueba si responde en su puerto TCP y, si responde, lo indica en lugar de solo "Sin conexión".
+- Botón "Reiniciar cola de impresión (requiere administrador)": reinicia el servicio Spooler de Windows tras confirmación. Windows pide permiso de administrador (UAC).
+- Versión 1.0.2 en la barra de título e instalador.
+
 ## 1.0.1
 - Orientación por archivo directamente en la cola (columna "Orientación"), con opción "Del lote".
 - Estado real: "Impreso (salió de la cola)" cuando el trabajo desaparece de la cola de Windows; "Enviado (no visible en cola)" si nunca apareció. Ya no queda "En cola" indefinidamente.

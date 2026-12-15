@@ -43,6 +43,43 @@ public sealed class PrinterService
         return result;
     }
 
+    /// <summary>
+    /// Comprueba si el puerto TCP/IP de la impresora responde (solo conexión, sin enviar datos de impresión).
+    /// Devuelve null si el puerto no es TCP/IP o no tiene dirección registrada.
+    /// </summary>
+    private static bool? ProbeTcpPort(string portName, int timeoutMs = 1500)
+    {
+        if (string.IsNullOrEmpty(portName)) return null;
+        try
+        {
+            using var key = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(
+                @"SYSTEM\CurrentControlSet\Control\Print\Monitors\Standard TCP/IP Port\Ports\" + portName);
+            if (key is null) return null;
+
+            // Windows guarda la dirección en distintos valores según cómo se creó el puerto.
+            string host = "";
+            foreach (var valueName in new[] { "HostAddress", "IPAddress", "HostName" })
+            {
+                if (key.GetValue(valueName) is string v && !string.IsNullOrWhiteSpace(v))
+                {
+                    host = v.Trim();
+                    break;
+                }
+            }
+            if (host.Length == 0) return null;
+
+            int port = key.GetValue("PortNumber") is int p && p > 0 ? p : 9100;
+
+            using var client = new System.Net.Sockets.TcpClient();
+            var connect = client.ConnectAsync(host, port);
+            return connect.Wait(timeoutMs) && client.Connected;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     public PrinterInfo? GetPrinter(string name) =>
         GetPrinters().FirstOrDefault(p => string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase));
 
@@ -133,8 +170,12 @@ public sealed class PrinterService
             flags.Add("No se pudieron leer las capacidades");
         }
 
+        // Solo se comprueba la red si Windows dice "sin conexión" y el puerto es TCP/IP.
+        bool? reachable = offline ? ProbeTcpPort(port) : null;
+
         return new PrinterInfo
         {
+            NetworkReachable = reachable,
             Name = name,
             DriverName = driver,
             PortName = port,

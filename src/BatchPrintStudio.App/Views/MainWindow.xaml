@@ -54,7 +54,7 @@
                     <Image Source="pack://application:,,,/Assets/PrintStation.png" Width="26" Height="26"
                            Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <TextBlock Text="PrintStation" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="VersionText" Text="v1.0.1" FontSize="11" Foreground="{DynamicResource TextSecondary}"
+                    <TextBlock x:Name="VersionText" Text="v1.0.2" FontSize="11" Foreground="{DynamicResource TextSecondary}"
                                VerticalAlignment="Center" Margin="8,2,0,0"/>
                     <Border Width="1" Height="20" Background="{DynamicResource BorderBrush}" Margin="14,0"/>
                     <TextBlock Text="Impresión en lote de imágenes y documentos" FontSize="13"
@@ -488,6 +488,11 @@
                                 <TextBlock Text="Propiedades..." FontSize="12"/>
                             </Button>
                             <TextBlock Text="{Binding PrinterInfoText}" Style="{StaticResource Hint}" Margin="0,4,0,8"/>
+                            <Button Style="{StaticResource SmallButton}" Command="{Binding RestartSpoolerCommand}" Margin="0,0,0,8" Height="30" HorizontalAlignment="Stretch" Padding="14,2"
+                                    Visibility="{Binding SpoolerRestartVisibility}"
+                                    ToolTip="Windows marca esta impresora sin conexión. Reinicia el servicio de cola de impresión (Spooler) para que vuelva a comprobarla. Pide permiso de administrador.">
+                                <TextBlock Text="Reiniciar cola de impresión (requiere administrador)" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                            </Button>
 
                             <Border Style="{StaticResource Divider}" Margin="0,0,0,8"/>
 

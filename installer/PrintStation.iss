@@ -1,9 +1,9 @@
-﻿; Instalador de PrintStation 1.0.1 (Inno Setup 6)
+﻿; Instalador de PrintStation 1.0.2 (Inno Setup 6)
 ; Compilar con: ISCC.exe installer\PrintStation.iss  (desde C:\BatchPrintStudio)
 ; Requiere el ejecutable portable D:\app\PrintStation-portable.exe (publicado como archivo único).
 
 #define MyAppName "PrintStation"
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.2"
 #define MyAppPublisher "Dev. Meinmundy"
 #define MyAppExeName "PrintStation.exe"
 

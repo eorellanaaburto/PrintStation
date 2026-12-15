@@ -132,6 +132,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
                 OnPropertyChanged(nameof(PrinterInfoText));
                 OnPropertyChanged(nameof(PrinterStatusText));
                 OnPropertyChanged(nameof(PrinterHasProblem));
+                OnPropertyChanged(nameof(SpoolerRestartVisibility));
                 RefreshStats();
                 CommandsRefresh();
             }
@@ -144,6 +145,10 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
 
     public string PrinterStatusText => SelectedPrinter?.StatusSummary ?? "Sin impresora";
     public bool PrinterHasProblem => SelectedPrinter?.HasProblem ?? true;
+
+    /// <summary>El botón de reinicio de la cola solo aparece cuando Windows marca la impresora sin conexión.</summary>
+    public Visibility SpoolerRestartVisibility =>
+        SelectedPrinter?.IsOffline == true ? Visibility.Visible : Visibility.Collapsed;
 
     // ----- Configuración de impresión -----
     private ComboOption<PaperSize>? _selectedPaper;
@@ -282,6 +287,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     public RelayCommand PrintCurrentCommand { get; private set; } = null!;
     public RelayCommand CancelPrintCommand { get; private set; } = null!;
     public RelayCommand RefreshPrintersCommand { get; private set; } = null!;
+    public RelayCommand RestartSpoolerCommand { get; private set; } = null!;
     public RelayCommand PrevPageCommand { get; private set; } = null!;
     public RelayCommand NextPageCommand { get; private set; } = null!;
     public RelayCommand ZoomInCommand { get; private set; } = null!;
@@ -310,6 +316,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
             () => CurrentItem is not null && !IsPrinting && SelectedPrinter is not null);
         CancelPrintCommand = new RelayCommand(() => _printCts?.Cancel(), () => IsPrinting);
         RefreshPrintersCommand = new RelayCommand(LoadPrinters, () => !IsPrinting);
+        RestartSpoolerCommand = new RelayCommand(() => _ = RestartSpoolerAsync(), () => !IsPrinting);
         PrevPageCommand = new RelayCommand(() => PreviewPageIndex--, () => PreviewPageIndex > 0);
         NextPageCommand = new RelayCommand(() => PreviewPageIndex++, () => PreviewPageIndex < PreviewPageCount - 1);
         ZoomInCommand = new RelayCommand(() => PreviewZoom += 0.1);
@@ -323,7 +330,7 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     private void CommandsRefresh()
     {
         foreach (var c in new[] { RemoveCommand, ClearCommand, MoveUpCommand, MoveDownCommand, DuplicateCommand,
-                                  PrintBatchCommand, PrintCurrentCommand, CancelPrintCommand, RefreshPrintersCommand,
+                                  PrintBatchCommand, PrintCurrentCommand, CancelPrintCommand, RefreshPrintersCommand, RestartSpoolerCommand,
                                   PrevPageCommand, NextPageCommand, OpenOriginalCommand, OpenLocationCommand })
         {
             c?.NotifyChanged();
@@ -582,6 +589,52 @@ public sealed class MainViewModel : ViewModelBase, IDisposable
     {
         var previous = SelectedPrinter?.Name;
         _ = LoadPrintersAsync(previous);
+    }
+
+    /// <summary>
+    /// Reinicia el servicio Spooler de Windows para que vuelva a comprobar las impresoras.
+    /// Requiere administrador: Windows muestra el aviso UAC y la app solo lo lanza tras confirmación.
+    /// </summary>
+    private async Task RestartSpoolerAsync()
+    {
+        if (MessageBox.Show(
+                "Se va a reiniciar el servicio de cola de impresión de Windows (Spooler).\n\n" +
+                "Windows pedirá permiso de administrador. Los trabajos que estén en cola en cualquier impresora pueden perderse.\n\n¿Continuar?",
+                "Reiniciar cola de impresión", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
+        StatusText = "Reiniciando la cola de impresión (Windows pedirá permiso de administrador)...";
+        try
+        {
+            bool ok = await Task.Run(() =>
+            {
+                var psi = new ProcessStartInfo("cmd.exe", "/c net stop spooler /y & net start spooler")
+                {
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    WindowStyle = ProcessWindowStyle.Hidden,
+                };
+                using var proc = Process.Start(psi);
+                if (proc is null) return false;
+                proc.WaitForExit(60_000);
+                return proc.ExitCode == 0;
+            });
+            StatusText = ok
+                ? "Cola de impresión reiniciada. Actualizando impresoras..."
+                : "La cola no se reinició (código de salida distinto de 0).";
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            StatusText = "Reinicio cancelado: no se concedió permiso de administrador.";
+        }
+        catch (Exception ex)
+        {
+            StatusText = "No se pudo reiniciar la cola de impresión: " + ex.Message;
+        }
+
+        // Dar tiempo a que el Spooler termine de arrancar antes de consultar.
+        await Task.Delay(3000);
+        LoadPrinters();
     }
 
     private async Task LoadPrintersAsync(string? previous)
