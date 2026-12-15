@@ -20,6 +20,12 @@ public static class SupportedFormats
             [".ico"] = "ICO",
             [".pdf"] = "PDF",
             [".webp"] = "WEBP",
+            [".doc"] = "DOC",
+            [".docx"] = "DOCX",
+            [".xls"] = "XLS",
+            [".xlsx"] = "XLSX",
+            [".ppt"] = "PPT",
+            [".pptx"] = "PPTX",
         };
 
     public static bool IsSupported(string path) =>
@@ -39,5 +45,8 @@ public static class SupportedFormats
         ("ICO", "#F97316"),
         ("PDF", "#EF4444"),
         ("WEBP", "#22C55E"),
+        ("DOCX", "#2B579A"),
+        ("XLSX", "#217346"),
+        ("PPTX", "#D24726"),
     };
 }

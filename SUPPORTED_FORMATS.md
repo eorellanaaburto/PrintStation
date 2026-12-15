@@ -17,6 +17,9 @@ Solo se listan como disponibles los formatos que la aplicación procesa realment
 
 | Formato | Motivo |
 |---|---|
-| DOC, DOCX, XLS, XLSX, PPT, PPTX, ODT, RTF, TXT, XPS | Pendiente. Requiere Microsoft Office (automatización COM) o LibreOffice headless. |
+| DOC, DOCX | Soportado (con Microsoft Word instalado). Se convierte a PDF con Word por automatización COM; el original no se modifica. Probado con un DOCX mínimo. |
+| XLS, XLSX | Soportado (con Microsoft Excel instalado). Convertido a PDF con Excel. Probado con un XLSX mínimo. |
+| PPT, PPTX | Soportado (con Microsoft PowerPoint instalado). Convertido a PDF con PowerPoint. Probado con un PPTX mínimo. |
+| ODT, RTF, TXT, XPS | Pendiente. |
 | HEIC, HEIF, AVIF | Requieren extensiones de Windows o bibliotecas externas. No verificado. |
 | SVG, EPS, PSD, RAW (DNG, CR2, CR3, NEF, ARW) | Pendiente de decodificadores verificados. |

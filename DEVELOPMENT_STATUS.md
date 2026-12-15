@@ -43,7 +43,8 @@ Leyenda: **Implementada y probada** · **Implementada, pruebas pendientes** · *
 | Orientación EXIF, transparencias sobre fondo blanco | Parcial: transparencias sí; EXIF no aplicado |
 | PDF: análisis, miniatura, vista previa y páginas para impresión (Windows.Data.Pdf) | Implementada; análisis y render probados con archivo real. Impresión de PDF pendiente de prueba con impresora |
 | PDF protegido con contraseña → "Documento protegido" | Implementada, pruebas pendientes (sin PDF cifrado de prueba) |
-| DOC / DOCX / Office / LibreOffice | Pendiente |
+| DOC / DOCX / XLS / XLSX / PPT / PPTX (Microsoft Office instalado) | Implementada: conversión a PDF por COM, caché temporal. Probada con archivos mínimos; falta probar con archivos reales grandes y con contraseña |
+| ODT / RTF / LibreOffice | Pendiente |
 | WEBP, HEIC, AVIF, SVG, RAW | Pendiente (sin decodificador verificado) |
 | Motor de proveedores de documentos (`IDocumentProvider`) | Pendiente (la lógica actual está en `ImageDocumentService`) |
 
@@ -83,4 +84,4 @@ Leyenda: **Implementada y probada** · **Implementada, pruebas pendientes** · *
 
 ## Bloqueos conocidos
 - Pruebas con impresoras físicas, plotter, térmica y fotográfica: pendientes (sin hardware verificado).
-- Microsoft Word y LibreOffice: no instalados/verificados en este equipo.
+- Microsoft Office 365 (Word, Excel, PowerPoint): instalado y verificado en este equipo. LibreOffice: no instalado.
